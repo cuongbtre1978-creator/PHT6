@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tương tác: Thế điện cực chuẩn</title>
+<style>
+:root{--navy:#12304f;--orange:#c8782a;--teal:#1c9aab;--ink:#1b2b3c;--muted:#5d6f84;--bg:#d9e0ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;color:var(--ink);overflow:hidden;
+ background:radial-gradient(circle at 95% 92%,#ff9ad5 0,transparent 33%),radial-gradient(circle at 4% 96%,#b6ff7a 0,transparent 32%),linear-gradient(150deg,#fff29a 0%,#b9f3d8 50%,#a5dcff 100%)}
+#band{position:absolute;left:0;top:0;width:1280px;height:104px;background:linear-gradient(95deg,#ff5f2e 0%,#ff2e93 55%,#8a2be2 100%)}
+#band i{position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+sup,sub{font-size:.6em;line-height:0}
+.lab{position:absolute;left:60px;top:22px;font-size:15px;font-weight:700;letter-spacing:.06em;color:#fff3b0}
+h1{position:absolute;left:60px;top:46px;width:740px;margin:0;font:700 34px Cambria,Georgia,serif;color:#fff;white-space:nowrap}
+.st{position:absolute;left:60px;width:620px;height:172px;background:rgba(255,255,255,.94);border-radius:16px;box-shadow:0 6px 18px rgba(18,48,79,.18);display:flex;align-items:center;gap:16px;padding:0 18px}
+.num{flex:none;width:52px;height:52px;border-radius:50%;background:#1c9aab;color:#fff;font:700 24px Calibri,Arial,sans-serif;display:flex;align-items:center;justify-content:center}
+.st p{margin:0;font-size:18px;line-height:41px}
+.cell{display:inline-block;height:36px;line-height:32px;border:2.5px dashed #8fa3bd;background:#fff;border-radius:8px;padding:0 8px;font-weight:700;color:var(--navy);outline:none;cursor:text;text-align:center;white-space:nowrap;vertical-align:middle;overflow:hidden}
+.cell:empty::before{content:attr(data-ph);color:#9aa9bd;font-weight:400;font-size:14px}
+.cell:focus{border:2.5px solid var(--orange)}
+.cell.ok{border:3px solid #2e9e5b;background:#e4f8ec}.cell.bad{border:3px solid #d6402f}
+.cell.sb{height:30px;line-height:26px;font-size:15px;vertical-align:-8px}
+#dk{position:absolute;left:700px;top:120px;width:520px;height:222px;background:#0f2a47;border-radius:16px;padding:16px 26px;color:#fff;box-shadow:0 6px 18px rgba(18,48,79,.25)}
+#eo{font:700 78px Calibri,"Segoe UI",Arial,sans-serif;color:#e0903f;line-height:1;margin-top:6px}
+#eo small{font-size:21px;color:#fff;margin-left:6px;vertical-align:-4px}
+#un{font:700 28px Calibri,Arial,sans-serif;margin-top:14px}
+#un b{color:#ffd27d}
+#nt{font-size:17px;color:#d5deea;margin-top:10px}
+#bt{position:absolute;left:700px;top:350px;width:520px;display:flex;gap:8px;align-items:center}
+#sc{font-weight:700;color:var(--navy);margin-left:auto;font-size:17px}
+#dm{position:absolute;left:700px;top:392px;width:520px;height:286px;background:rgba(255,255,255,.94);border-radius:16px;padding:12px 16px;box-shadow:0 6px 18px rgba(18,48,79,.18)}
+#dm h2{margin:0 0 4px;font:700 18px Cambria,Georgia,serif;color:var(--navy)}
+canvas#vc{display:block;width:100%;height:auto;border-radius:10px;background:linear-gradient(#fffdf5,#f1f6fd)}
+.btns{display:flex;gap:8px;margin-top:6px;align-items:center}
+button{font:700 15px Calibri,"Segoe UI",Arial,sans-serif;border:0;border-radius:8px;padding:8px 13px;cursor:pointer;background:var(--navy);color:#fff}
+button.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.or{background:var(--orange)}button.sm{padding:5px 11px;font-size:14px}
+button.on{background:#ff2e93;border-color:#ff2e93;color:#fff}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+label{display:block;font-weight:700;font-size:14px;color:var(--navy);margin:8px 0 3px}
+.area{display:block;min-height:54px;font:16px/1.35 Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);border:2px dashed #8fa3bd;background:#fff;border-radius:8px;padding:5px 10px;white-space:pre-wrap;outline:none;cursor:text}
+.area:empty::before{content:attr(data-ph);color:#9aa9bd}.area:focus{border:2px solid var(--orange)}
+#tm{position:absolute;right:60px;top:10px;width:400px;height:84px;display:flex;align-items:center;gap:10px}
+#clock{font:700 46px Cambria,Georgia,serif;color:var(--navy);width:140px;text-align:center;font-variant-numeric:tabular-nums;background:#fff;border-radius:12px;padding:6px 0}
+#clock.end{background:#c0392b;color:#fff;animation:fl .5s 6}
+@keyframes fl{50%{opacity:.4}}
+#tm .btns{margin:0;flex-wrap:wrap;flex:1}#tm button{padding:7px 10px;font-size:14px}
+.ft{position:absolute;left:60px;bottom:10px;font-size:13px;color:#4a5a6e}
+#wh{display:none;position:absolute;inset:0;background:rgba(18,48,79,.88);z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff}
+#wh.on{display:flex}#res{font:700 38px Cambria,Georgia,serif;min-height:52px}
+#fs{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#d71d72 0%,#7334f2 50%,#117b96 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:#fff;text-align:center;padding:20px;font-family:Calibri,"Segoe UI",Arial,sans-serif}
+#fs h2{margin:0;font:700 clamp(30px,5vw,56px) Cambria,Georgia,serif;-webkit-text-fill-color:#fff!important;background:none!important}
+#fs p{margin:0;font-size:clamp(16px,2vw,22px);color:#fff1dc}
+#fs button.go{font-size:clamp(18px,2.4vw,28px);padding:16px 34px;border-radius:14px;background:#ffd54a;color:#12304f;border:0;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;font-weight:800}
+#fs a{color:#fff;text-decoration:underline;cursor:pointer;font-size:15px}
+#ans{display:none}#ans.on{display:block}
+#fsb{position:absolute;right:60px;bottom:8px;padding:4px 10px;font-size:13px}
+#ans{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);width:960px;max-height:620px;overflow:auto;margin:0!important;padding:30px 38px 26px!important;font-size:24px!important;line-height:1.55!important;z-index:30;border-left:10px solid #ff2d87!important;border-radius:18px!important;box-shadow:0 0 0 3000px rgba(40,20,90,.66),0 20px 60px rgba(0,0,0,.4);background:#fff;color:#1b2b3c}
+#ans::before{content:"ĐÁP ÁN";display:block;font:700 18px Cambria,Georgia,serif;letter-spacing:.14em;color:#d6246e;margin-bottom:10px}
+#ans b{color:#6a2bd9}
+#ansx{position:absolute;top:12px;right:16px;padding:6px 14px;font-size:15px}
+
+#band{background:linear-gradient(95deg,#ff2d87 0%,#ff9a3c 38%,#18c7b6 72%,#6a5cff 100%)!important}
+.card{border-top:7px solid #ff4d8d!important;box-shadow:0 8px 22px rgba(106,92,255,.22)!important}
+#ws,#dm{border-top-color:#6a5cff!important}
+.card h2,#dm h2{color:#6a2bd9!important}
+label{color:#c2185b!important}
+.area{border-color:#ff7ab8!important;background:#fffafd!important}.area:focus{border-color:#ff8a00!important}
+button{background:linear-gradient(135deg,#6a5cff,#18a8c7)!important}
+button.alt{background:#fff!important;color:#12304f!important}
+button.or{background:linear-gradient(135deg,#ff7a2f,#ff2d87)!important}
+button.on{background:linear-gradient(135deg,#ff9a3c,#ff2d87)!important;color:#fff!important}
+#clock{color:#d6246e!important;box-shadow:0 4px 14px rgba(255,45,135,.25)}
+.num{background:linear-gradient(135deg,#ff2d87,#ff9a3c)!important;color:#fff!important}
+.cell{border-color:#ff7ab8!important}.cell:focus{border-color:#ff8a00!important}.cell.ok{border-color:#16a34a!important}.cell.bad{border-color:#e11d48!important}
+:root{--mobile-band:linear-gradient(95deg,#ff2d87 0%,#ff9a3c 38%,#18c7b6 72%,#6a5cff 100%)}
+
+/* Thong so hien thi dien thoai; giu nguyen mau sac va noi dung. */
+#sa:disabled{opacity:.55;cursor:not-allowed}
+#ans{display:none!important}
+@media (max-width:1000px), (hover:none) and (pointer:coarse){
+html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#stage{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:100vh;transform:none!important;overflow:visible;padding:12px;display:flex;flex-direction:column;gap:12px}
+#band{width:100%;height:0;overflow:hidden;pointer-events:none}
+.lab,h1,#tm,.card,#exp,#ws,.st,#dk,#bt,#dm,#fsb,.ft{position:static;inset:auto;width:auto;height:auto;min-width:0;max-width:100%}
+.lab,h1{position:relative;z-index:1;margin:0 -12px;padding:8px 12px;background:var(--mobile-band);}
+.lab{font-size:13px;line-height:1.4;margin-bottom:-12px;padding-bottom:0}
+h1{font-size:clamp(23px,4vw,34px);white-space:normal;line-height:1.2;padding-bottom:14px}
+#tm{width:100%;flex-wrap:wrap;gap:8px}
+#clock{width:112px;font-size:36px;flex-shrink:0}
+#tm .btns{min-width:0;flex:1 1 160px}
+button,button.sm,#tm button,#fsb{min-height:44px;min-width:44px;touch-action:manipulation;white-space:normal;font-size:15px}
+.btns,.hd,#bt,#ws>div:first-child{flex-wrap:wrap;align-items:center}
+#ws>div:first-child>span{flex:1 1 150px;min-width:0}
+.card,#exp,#ws,#dm,#dk{padding:12px;height:auto;width:100%}
+canvas{max-width:100%;height:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;line-height:1.4}
+.ctl .n{width:auto;flex:1 1 55%;min-width:0}
+.ctl .v{width:auto;min-width:0;flex:0 1 auto;font-size:16px}
+.ctl input[type=range]{order:2;flex:1 1 100%;width:100%;min-width:0;height:36px;margin:0}
+label{font-size:16px;line-height:1.4;margin-top:12px}
+.area{font-size:17px;overflow-wrap:anywhere;scroll-margin:24px;min-height:58px}
+#slots,#pool{gap:5px}
+.slot,.chip{min-width:0;min-height:58px;height:auto;overflow-wrap:anywhere;font-size:15px}
+.slot .chip{height:auto;min-height:54px}
+.chip small{font-size:12px}
+#msg{overflow-wrap:anywhere}
+.st{padding:12px;gap:8px;align-items:flex-start}
+.num{width:34px;height:34px;font-size:19px}
+.st p{min-width:0;flex:1;font-size:17px;line-height:1.9;overflow-wrap:anywhere}
+.cell,.cell.sb{min-width:0!important;max-width:100%;height:auto;min-height:36px;line-height:1.5;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;vertical-align:middle;padding:5px 8px}
+#eo{font-size:clamp(40px,10vw,78px);overflow-wrap:anywhere}
+#eo small{font-size:18px;overflow-wrap:anywhere}
+#un{font-size:24px;overflow-wrap:anywhere}
+#sc{overflow-wrap:anywhere}
+#fsb{align-self:flex-end}.ft{line-height:1.4}
+#wh{position:fixed;inset:0;padding:10px;overflow:auto;overscroll-behavior:contain;gap:6px}
+#wc{width:min(380px,85vw,52vh);width:min(380px,85vw,52dvh);height:auto;flex-shrink:0}
+#res{font-size:clamp(20px,5vw,38px);min-height:28px;text-align:center}
+#wh .btns{justify-content:center;flex-shrink:0}
+#fs{overflow:auto;justify-content:safe center;padding:16px}
+#fs h2{font-size:clamp(24px,5vw,42px)}
+#fs button.go{max-width:100%;padding:12px 20px}
+#fs a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-height:450px){#fs{gap:8px;padding:10px}#fs h2{font-size:24px}#fs p{font-size:15px}#fs button.go{padding:10px 18px}}
+</style>
+</head>
+<body>
+<div id="fs"><p>HÓA HỌC 12 · BÀI 15 · HOẠT ĐỘNG 2 · THẾ ĐIỆN CỰC CHUẨN · THẾ ĐIỆN CỰC CHUẨN</p><h2>Tương tác: thế điện cực chuẩn</h2><button class="go" id="fsgo" autofocus>⛶ VÀO TOÀN MÀN HÌNH</button><p>Bấm nút này hoặc nhấn phím Enter để bắt đầu</p><a id="fsno">Tiếp tục không toàn màn hình</a></div>
+<div id="stage">
+  <div id="band"><i style="left:640px;top:-60px;width:150px;height:150px"></i><i style="left:520px;top:50px;width:90px;height:90px"></i><i style="left:1100px;top:-40px;width:120px;height:120px"></i></div>
+  <div class="lab">HOẠT ĐỘNG 2 · THẾ ĐIỆN CỰC CHUẨN · THẾ ĐIỆN CỰC CHUẨN</div>
+  <h1>Tương tác: thế điện cực chuẩn</h1>
+
+  <div id="tm">
+    <div id="clock" role="timer">02:00</div>
+    <div class="btns">
+      <button id="go" class="or">Bắt đầu 120 giây</button>
+      <button id="rs" class="alt">Đặt lại</button>
+      <button id="wb" class="alt" style="flex-basis:100%">Quay chọn nhóm phát biểu</button>
+    </div>
+  </div>
+
+  <div class="st" style="top:120px"><div class="num">1</div>
+    <p>Mỗi điện cực ở điều kiện chuẩn có một đại lượng đặc trưng về điện thế, gọi là <span class="cell" style="min-width:190px" data-ph="điền vào đây" data-ans="thế điện cực chuẩn"></span>.</p></div>
+  <div class="st" style="top:304px"><div class="num">2</div>
+    <p>Thế điện cực chuẩn gắn liền với <span class="cell" style="min-width:170px" data-ph="điền vào đây" data-ans="cặp oxi hóa – khử|cặp oxi hóa khử|cặp ox hóa khử"></span> tương ứng nên thường được kí hiệu là E°<span class="cell sb" style="min-width:110px" data-id="sub" data-ph="…" data-ans="oxi hóa/khử|oxh/kh"></span> và thường có đơn vị là <span class="cell" style="min-width:100px" data-id="unit" data-ph="…" data-ans="volt|vôn|volt (vôn)|V|volt (V)"></span>.</p></div>
+  <div class="st" style="top:488px"><div class="num">3</div>
+    <p>Thực nghiệm <span class="cell" style="min-width:130px" data-ph="điền vào đây" data-ans="không đo được|không thể đo được"></span> giá trị <span class="cell" style="min-width:100px" data-ph="điền vào đây" data-ans="tuyệt đối"></span> của thế điện cực chuẩn nhưng đo được sự <span class="cell" style="min-width:150px" data-ph="điền vào đây" data-ans="chênh lệch điện thế|độ chênh lệch điện thế|chênh lệch"></span> giữa hai điện cực ở điều kiện chuẩn.</p></div>
+
+  <div id="dk">
+    <div id="eo">E°<small id="msub">…</small></div>
+    <div id="un">Đơn vị: <b id="munit">…</b></div>
+    <div id="nt">Chỉ đo được độ chênh lệch điện thế giữa hai điện cực</div>
+  </div>
+  <div id="bt">
+    <button id="ck">Kiểm tra</button><button id="sa" disabled aria-disabled="true" class="alt">Xem đáp án</button><button id="rz" class="alt">Làm lại</button><span id="sc"></span>
+  </div>
+
+  <div id="dm">
+    <h2>Thử đo bằng vôn kế (ở điều kiện chuẩn)</h2>
+    <canvas id="vc" width="490" height="116" aria-label="Vôn kế nối với điện cực Zn và điện cực Cu"></canvas>
+    <div class="btns"><button id="cz" class="sm alt">Nối điện cực Zn</button><button id="cc" class="sm alt">Nối điện cực Cu</button>
+      <span style="font-size:13px;color:var(--muted)">Bấm để nối / ngắt từng điện cực</span></div>
+    <label>Ghi chép: số chỉ vôn kế khi nối 1 điện cực và khi nối 2 điện cực</label>
+    <div class="area" data-ph="Em ghi điều quan sát được…"></div>
+  </div>
+  <button id="fsb" class="alt" title="Bật/tắt toàn màn hình">⛶ Toàn màn hình</button>
+  <div class="ft">Bài 15. Thế điện cực và nguồn điện hóa học · Hóa học 12</div>
+
+  <div id="ans"><b>1.</b> Mỗi điện cực ở điều kiện chuẩn có một đại lượng đặc trưng về điện thế, gọi là <b>thế điện cực chuẩn</b>.<br>
+<b>2.</b> Thế điện cực chuẩn gắn liền với <b>cặp oxi hóa – khử</b> tương ứng nên thường được kí hiệu là E°<sub>oxi hóa/khử</sub> và thường có đơn vị là <b>volt (V)</b>.<br>
+<b>3.</b> Thực nghiệm <b>không đo được</b> giá trị <b>tuyệt đối</b> của thế điện cực chuẩn nhưng đo được sự <b>chênh lệch điện thế</b> giữa hai điện cực ở điều kiện chuẩn.</div>
+  <div id="wh" role="dialog" aria-label="Vòng quay chọn nhóm">
+    <canvas id="wc" width="380" height="380"></canvas><div id="res"></div>
+    <div class="btns"><button id="spin" class="or">Quay</button><button id="cl" class="alt">Đóng</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+
+/* ---- Ô điền ---- */
+function sup(t){return '<sup>'+t.replace(/-/g,'−')+'</sup>'}
+function render0(raw){
+  var s=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return s.replace(/\^([A-Za-z0-9+\-−]+)|_([A-Za-z0-9]+)|([A-Za-zÀ-ỹ\)\]])(\d*[+\-−](?![A-Za-z0-9])|\d+)/g,function(m,a,b,c,d){
+    if(a)return sup(a);if(b)return '<sub>'+b+'</sub>';
+    return c+(/[+\-−]$/.test(d)?sup(d):'<sub>'+d+'</sub>')});
+}
+var cells=[].slice.call(document.querySelectorAll('.cell')),areas=[].slice.call(document.querySelectorAll('.area'));
+function mirror(){
+  var s=document.querySelector('[data-id=sub]'),u=document.querySelector('[data-id=unit]');
+  $('msub').textContent=s.dataset.raw||'…';$('munit').textContent=u.dataset.raw||'…';
+}
+cells.concat(areas).forEach(function(c){
+  var cell=c.classList.contains('cell');c.contentEditable='true';c.spellcheck=false;c.dataset.raw='';
+  c.addEventListener('focus',function(){c.textContent=c.dataset.raw;c.classList.remove('ok','bad')});
+  c.addEventListener('blur',function(){c.dataset.raw=c.textContent.trim();c.innerHTML=render(c.dataset.raw);mirror()});
+  c.addEventListener('keydown',function(e){if(cell&&e.key==='Enter'){e.preventDefault();c.blur()}});
+  c.addEventListener('paste',function(e){e.preventDefault();var t=e.clipboardData.getData('text');if(cell)t=t.replace(/\n/g,' ');document.execCommand('insertText',false,t)});
+});
+/* Chuẩn hóa: không phân biệt hoa/thường, dấu tiếng Việt, dấu câu */
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[()–\-.,;]/g,' ').replace(/\s+/g,' ').trim()}
+function ok(c){var v=norm(c.dataset.raw||'');if(!v)return null;return c.dataset.ans.split('|').some(function(a){return norm(a)===v})}
+$('ck').onclick=function(){
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  var n=0;cells.forEach(function(c){c.classList.remove('ok','bad');if(ok(c)===true){c.classList.add('ok');n++}else c.classList.add('bad')});
+  $('sc').textContent='Đúng '+n+'/'+cells.length+' ô';
+};
+var mine=null;
+function setRaw(c,v){c.dataset.raw=v;c.innerHTML=render(v)}
+$('sa').onclick=function(){
+  if(!mine){mine=cells.map(function(c){return c.dataset.raw});
+    cells.forEach(function(c){setRaw(c,c.dataset.ans.split('|')[0]);c.classList.remove('ok','bad')});
+    this.textContent='Trả lại bài của em';$('sc').textContent='';
+  }else{cells.forEach(function(c,i){setRaw(c,mine[i]);c.classList.remove('ok','bad')});mine=null;this.textContent='Xem đáp án'}
+  mirror();
+};
+$('rz').onclick=function(){cells.concat(areas).forEach(function(c){c.dataset.raw='';c.innerHTML='';c.classList.remove('ok','bad')});
+  mine=null;$('sa').textContent='Xem đáp án';$('sc').textContent='';mirror()};
+
+/* ---- Vôn kế: 1 điện cực không đo được, 2 điện cực đo được chênh lệch ---- */
+var zn=false,cu=false,cur=0,tgt=0,tl=0,g=$('vc').getContext('2d');
+function tog(){$('cz').className='sm '+(zn?'on':'alt');$('cc').className='sm '+(cu?'on':'alt');tgt=(zn&&cu)?1.102:0}
+$('cz').onclick=function(){zn=!zn;tog()};$('cc').onclick=function(){cu=!cu;tog()};
+function txt(t,x,y,col,sz,al){g.fillStyle=col;g.font='700 '+sz+'px Calibri,Arial,sans-serif';g.textAlign=al||'left';g.fillText(t,x,y)}
+function bk(x0,x1,liq){g.fillStyle=liq;g.fillRect(x0+2,66,x1-x0-4,40);g.strokeStyle='#12304f';g.lineWidth=4;g.lineJoin='round';g.beginPath();g.moveTo(x0,48);g.lineTo(x0,108);g.lineTo(x1,108);g.lineTo(x1,48);g.stroke()}
+function frame(t){
+  var dt=Math.min(.05,(t-tl)/1000||0);tl=t;requestAnimationFrame(frame);
+  cur+=(tgt-cur)*Math.min(1,dt*3.5);g.clearRect(0,0,490,116);
+  bk(30,120,'#d3e8f3');bk(370,460,'#a5d4ee');
+  g.fillStyle='#26282b';g.fillRect(68,6,14,14);g.fillStyle='#9aa8b6';g.fillRect(65,18,20,80);
+  g.fillStyle='#a2402a';g.fillRect(408,6,14,14);g.fillStyle='#b8662a';g.fillRect(405,18,20,80);
+  txt('Zn · ZnSO₄ 1 M',75,114,'#12304f',11,'center');txt('Cu · CuSO₄ 1 M',415,114,'#12304f',11,'center');
+  if(zn&&cu){g.strokeStyle='#e0a800';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(100,100);g.lineTo(100,58);g.lineTo(385,58);g.lineTo(385,100);g.stroke();g.strokeStyle='#ffe58a';g.lineWidth=4;g.stroke();g.lineCap='butt'}
+  g.lineWidth=3;
+  g.strokeStyle='#26282b';if(zn){g.beginPath();g.moveTo(75,6);g.lineTo(75,2);g.lineTo(212,2);g.lineTo(212,40);g.stroke()}
+  g.strokeStyle='#c0392b';if(cu){g.beginPath();g.moveTo(415,6);g.lineTo(415,2);g.lineTo(278,2);g.lineTo(278,40);g.stroke()}
+  g.beginPath();g.arc(245,50,42,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#12304f';g.lineWidth=4;g.stroke();
+  g.strokeStyle='#5d6f84';g.lineWidth=1.5;
+  for(var k=0;k<=4;k++){var a=(k/4*2-1)*1.05;g.beginPath();g.moveTo(245+Math.sin(a)*24,70-Math.cos(a)*24);g.lineTo(245+Math.sin(a)*30,70-Math.cos(a)*30);g.stroke()}
+  var an=(Math.max(0,Math.min(1.5,cur))/1.5*2-1)*1.05;g.strokeStyle='#d6402f';g.lineWidth=3;g.beginPath();g.moveTo(245,70);g.lineTo(245+Math.sin(an)*32,70-Math.cos(an)*32);g.stroke();
+  g.beginPath();g.arc(245,70,4,0,7);g.fillStyle='#12304f';g.fill();
+  var ok2=zn&&cu;txt(ok2?'1,102 V':'? V',245,34,ok2?'#17703c':'#c0392b',15,'center');
+  txt(ok2?'Chênh lệch giữa 2 điện cực':(zn||cu?'Chưa có số chỉ':'Chưa nối'),245,108,'#5d6f84',11,'center');
+}
+requestAnimationFrame(frame);tog();
+
+/* ---- Đồng hồ 120 giây ---- */
+var TT=120,run=false,iv=null;
+function show(){var m=Math.floor(TT/60),s=TT%60;$('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),n=0;
+  (function b(){var o=a.createOscillator(),gn=a.createGain();o.frequency.value=880;o.connect(gn);gn.connect(a.destination);gn.gain.value=.2;o.start();o.stop(a.currentTime+.25);if(++n<3)setTimeout(b,450)})()}catch(e){}}
+$('go').onclick=function(){
+  if(TT<=0){TT=120;$('clock').className=''}
+  if(run){clearInterval(iv);run=false;this.textContent='Tiếp tục';return}
+  run=true;this.textContent='Tạm dừng';
+  iv=setInterval(function(){TT--;show();if(TT<=0){clearInterval(iv);run=false;$('go').textContent='Bắt đầu 120 giây';$('clock').className='end';beep()}},1000)};
+$('rs').onclick=function(){clearInterval(iv);run=false;TT=120;show();$('clock').className='';$('go').textContent='Bắt đầu 120 giây'};
+show();
+
+/* ---- Vòng quay 8 nhóm ---- */
+var wc=$('wc'),cx=wc.getContext('2d'),N=8,ang=0,spinning=false;
+var cols=['#12304f','#c8782a','#2f6f9f','#a2402a','#3d7a5a','#7a5a9f','#b8923a','#4a5f78'];
+function draw(){
+  cx.clearRect(0,0,380,380);var R=170,seg=2*Math.PI/N;
+  for(var i=0;i<N;i++){var a0=ang+i*seg-Math.PI/2;
+    cx.beginPath();cx.moveTo(190,200);cx.arc(190,200,R,a0,a0+seg);cx.closePath();cx.fillStyle=cols[i];cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();
+    cx.save();cx.translate(190,200);cx.rotate(a0+seg/2);cx.fillStyle='#fff';cx.font='700 22px Calibri,Arial,sans-serif';cx.textAlign='right';cx.fillText('Nhóm '+(i+1),R-16,8);cx.restore()}
+  cx.beginPath();cx.arc(190,200,18,0,7);cx.fillStyle='#fff';cx.fill();
+  cx.beginPath();cx.moveTo(190,22);cx.lineTo(176,0);cx.lineTo(204,0);cx.closePath();cx.fillStyle='#fff';cx.fill();
+}
+draw();
+$('wb').onclick=function(){$('wh').classList.add('on');$('res').textContent=''};
+$('cl').onclick=function(){if(!spinning)$('wh').classList.remove('on')};
+$('spin').onclick=function(){
+  if(spinning)return;spinning=true;$('res').textContent='';
+  var total=(6+Math.random()*3)*2*Math.PI,start=ang,t0=performance.now(),D2=4500;
+  (function f(t){var k=Math.min(1,(t-t0)/D2),e=1-Math.pow(1-k,3);ang=start+total*e;draw();
+    if(k<1)requestAnimationFrame(f);
+    else{spinning=false;var seg=2*Math.PI/N,m=((-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+      $('res').textContent='Nhóm '+(Math.floor(m/seg)%N+1)+' phát biểu!'}})(t0);
+};
+function render(raw){
+  var t=String(raw).replace(/<=+>|<-+>|⇋/g,'⇌').replace(/-{1,3}>|=+>/g,'→').replace(/E0(?![0-9])/g,'E\u0001');
+  return render0(t).replace(/\u0001(pin|cathode|anode|catot|anot|ox|kh)/g,'<sup>0</sup><sub>$1</sub>').replace(/\u0001/g,'<sup>0</sup>');
+}
+
+function isFS(){return document.fullscreenElement||document.webkitFullscreenElement}
+function enterFS(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;try{var r=f&&f.call(d);if(r&&r.catch)r.catch(function(){})}catch(e){}}
+function exitFS(){var f=document.exitFullscreen||document.webkitExitFullscreen;try{f&&f.call(document)}catch(e){}}
+function closeFs(){$('fs').style.display='none'}
+$('fsgo').onclick=function(){enterFS();closeFs()};$('fsno').onclick=closeFs;
+addEventListener('keydown',function(e){if($('fs').style.display!=='none'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterFS();closeFs()}});
+$('fsb').onclick=function(){isFS()?exitFS():enterFS()};
+document.addEventListener('fullscreenchange',fit);document.addEventListener('webkitfullscreenchange',fit);
+
+var lastKey=0,arBtn=$('ar');document.addEventListener('keydown',function(){lastKey=Date.now()},true);
+[].slice.call(document.querySelectorAll('.area,.cell')).forEach(function(el){var tm=null;
+  el.addEventListener('mouseleave',function(){clearTimeout(tm);tm=setTimeout(function f(){if(document.activeElement!==el)return;
+    if((arBtn&&arBtn.matches(':hover'))||Date.now()-lastKey<=500){tm=setTimeout(f,250);return}el.blur()},300)});
+  el.addEventListener('mouseenter',function(){clearTimeout(tm)});
+  el.addEventListener('focus',function(){var r=document.createRange(),sl=getSelection();r.selectNodeContents(el);r.collapse(false);sl.removeAllRanges();sl.addRange(r)})});
+document.addEventListener('pointerdown',function(e){var a=document.activeElement;if(a&&a.isContentEditable&&!a.contains(e.target)&&e.target.id!=='ar')a.blur()},true);
+
+(function(){var a=$('ans'),b=$('sa');$('stage').appendChild(a);var x=document.createElement('button');x.id='ansx';x.className='alt';x.textContent='✕ Đóng';x.onclick=function(){b.click()};a.appendChild(x);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&a.classList.contains('on'))b.click()})})();
+$('sa').onclick=function(){var a=$('ans');a.classList.toggle('on');this.textContent=a.classList.contains('on')?'Ẩn đáp án':'Xem đáp án'};
+})();
+</script>
+<script>document.getElementById("sa").onclick=null;</script>
+</body>
+</html>
